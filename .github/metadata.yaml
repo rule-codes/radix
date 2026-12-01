@@ -1,0 +1,10 @@
+description: "Positional-numeral-base model for Swift — a radix value paired with its ordered digit alphabet, with single-digit value↔glyph mapping. Standard binary, octal, decimal, and hexadecimal radixes included; Foundation-free."
+topics:
+  - primitives
+  - radix
+  - numeral-system
+  - digits
+homepage: "https://rule.codes"
+readme:
+  family: E
+layer: atoms
