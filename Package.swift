@@ -12,38 +12,23 @@ let package = Package(
         .visionOS(.v27),
     ],
     products: [
-        .library(name: "Radix", targets: ["Radix"]),
-
-        .library(name: "Radix Foundation Integration", targets: ["Radix Foundation Integration"]),
-        .library(name: "Radix Test Support", targets: ["Radix Test Support"]),
+        .library(name: "Radix", targets: ["Radix"])
     ],
-    dependencies: [],
+    dependencies: [
+        .package(url: "https://github.com/rule-codes/ordinal", branch: "main")
+    ],
     targets: [
         .target(
             name: "Radix",
-            dependencies: [],
+            dependencies: [
+                .product(name: "Ordinal", package: "ordinal")
+            ],
             path: "Sources/Radix"
-        ),
-
-        .target(
-            name: "Radix Foundation Integration",
-            dependencies: [
-                .target(name: "Radix")
-            ],
-            path: "Sources/Radix Foundation Integration"
-        ),
-        .target(
-            name: "Radix Test Support",
-            dependencies: [
-                .target(name: "Radix")
-            ],
-            path: "Tests/Support"
         ),
         .testTarget(
             name: "Radix Tests",
             dependencies: [
-                .target(name: "Radix"),
-                .target(name: "Radix Test Support"),
+                .target(name: "Radix")
             ],
             path: "Tests/Radix Tests"
         ),

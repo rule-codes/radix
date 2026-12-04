@@ -52,21 +52,38 @@ extension Radix {
     public var base: Int { digits.count }
 
     @inlinable
-    public func digit(for value: Int) -> Unicode.Scalar? {
-        guard value >= 0, value < digits.count else { return nil }
-        return digits[value]
+    public func digit(at position: Ordinal) -> Unicode.Scalar? {
+        guard let index = Int(exactly: position), index < digits.count else { return nil }
+        return digits[index]
     }
 
     @inlinable
-    public func value(of glyph: Unicode.Scalar) -> Int? {
+    public func position(of glyph: Unicode.Scalar) -> Ordinal? {
+        let index: Int?
         switch casing {
         case .sensitive:
-            return digits.firstIndex(of: glyph)
+            index = digits.firstIndex(of: glyph)
 
         case .insensitive:
             let target = Self.folded(glyph)
-            return digits.firstIndex { Self.folded($0) == target }
+            index = digits.firstIndex { Self.folded($0) == target }
         }
+        return index.flatMap { Ordinal(exactly: $0) }
+    }
+}
+
+extension Radix {
+
+    @available(*, deprecated, message: "rewrite: digit(at: Ordinal(UInt(bitPattern: $0)))")
+    @inlinable
+    public func digit(for value: Int) -> Unicode.Scalar? {
+        digit(at: Ordinal(UInt(bitPattern: value)))
+    }
+
+    @available(*, deprecated, message: "rewrite: position(of: $0).map(Int.init(bitPattern:))")
+    @inlinable
+    public func value(of glyph: Unicode.Scalar) -> Int? {
+        position(of: glyph).map(Int.init(bitPattern:))
     }
 }
 

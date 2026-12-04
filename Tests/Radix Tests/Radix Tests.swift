@@ -24,64 +24,64 @@ extension `Radix Tests`.`Radices map validated alphabets to positional digit val
     @Test
     func `octal has base eight`() {
         #expect(Radix.octal.base == 8)
-        #expect(Radix.octal.digit(for: 7) == "7")
+        #expect(Radix.octal.digit(at: 7) == "7")
     }
 
     @Test
     func `decimal has base ten`() {
         #expect(Radix.decimal.base == 10)
-        #expect(Radix.decimal.digit(for: 9) == "9")
+        #expect(Radix.decimal.digit(at: 9) == "9")
     }
 
     @Test
     func `hexadecimal has base sixteen with lowercase alphabet`() {
         #expect(Radix.hexadecimal.base == 16)
-        #expect(Radix.hexadecimal.digit(for: 10) == "a")
-        #expect(Radix.hexadecimal.digit(for: 15) == "f")
+        #expect(Radix.hexadecimal.digit(at: 10) == "a")
+        #expect(Radix.hexadecimal.digit(at: 15) == "f")
     }
 }
 
 extension `Radix Tests`.`Radices map validated alphabets to positional digit values`.`Radix lookup maps values and glyphs in both directions` {
     @Test
-    func `digit for value returns the glyph`() {
-        #expect(Radix.decimal.digit(for: 0) == "0")
-        #expect(Radix.hexadecimal.digit(for: 12) == "c")
+    func `digit at a position returns the glyph`() {
+        #expect(Radix.decimal.digit(at: 0) == "0")
+        #expect(Radix.hexadecimal.digit(at: 12) == "c")
     }
 
     @Test
-    func `digit for out of range value is nil`() {
-        #expect(Radix.binary.digit(for: 2) == nil)
-        #expect(Radix.decimal.digit(for: -1) == nil)
-        #expect(Radix.hexadecimal.digit(for: 16) == nil)
+    func `digit at an out of range position is nil`() {
+        #expect(Radix.binary.digit(at: 2) == nil)
+        #expect(Radix.hexadecimal.digit(at: 16) == nil)
     }
 
     @Test
-    func `value of glyph returns the digit value`() {
-        #expect(Radix.decimal.value(of: "7") == 7)
-        #expect(Radix.hexadecimal.value(of: "a") == 10)
-        #expect(Radix.hexadecimal.value(of: "f") == 15)
+    func `position of a glyph is its digit value`() {
+        #expect(Radix.decimal.position(of: "7") == 7)
+        #expect(Radix.hexadecimal.position(of: "a") == 10)
+        #expect(Radix.hexadecimal.position(of: "f") == 15)
     }
 
     @Test
-    func `value of unknown glyph is nil`() {
-        #expect(Radix.binary.value(of: "2") == nil)
-        #expect(Radix.hexadecimal.value(of: "g") == nil)
+    func `position of an unknown glyph is nil`() {
+        #expect(Radix.binary.position(of: "2") == nil)
+        #expect(Radix.hexadecimal.position(of: "g") == nil)
     }
 
     @Test
-    func `hexadecimal value lookup is case insensitive`() {
-        #expect(Radix.hexadecimal.value(of: "A") == 10)
-        #expect(Radix.hexadecimal.value(of: "F") == 15)
-        #expect(Radix.hexadecimal.value(of: "a") == Radix.hexadecimal.value(of: "A"))
+    func `hexadecimal position lookup is case insensitive`() {
+        #expect(Radix.hexadecimal.position(of: "A") == 10)
+        #expect(Radix.hexadecimal.position(of: "F") == 15)
+        #expect(Radix.hexadecimal.position(of: "a") == Radix.hexadecimal.position(of: "A"))
     }
 
     @Test
     func `Radix digit values round trip through their glyphs`() {
-        (0..<Radix.hexadecimal.base).forEach { value in
-            let glyph = Radix.hexadecimal.digit(for: value)
-            #expect(glyph != nil)
-            if let glyph {
-                #expect(Radix.hexadecimal.value(of: glyph) == value)
+        let radix = Radix.hexadecimal
+        for glyph in radix.digits {
+            let position = radix.position(of: glyph)
+            #expect(position != nil)
+            if let position {
+                #expect(radix.digit(at: position) == glyph)
             }
         }
     }
@@ -92,21 +92,21 @@ extension `Radix Tests`.`Radices map validated alphabets to positional digit val
     func `custom radix maps by alphabet position`() throws(Radix.Error) {
         let base4 = try Radix(digits: ["w", "x", "y", "z"])
         #expect(base4.base == 4)
-        #expect(base4.digit(for: 2) == "y")
-        #expect(base4.value(of: "z") == 3)
+        #expect(base4.digit(at: 2) == "y")
+        #expect(base4.position(of: "z") == 3)
     }
 
     @Test
     func `case sensitive radix distinguishes letter case`() throws(Radix.Error) {
         let radix = try Radix(digits: ["a", "A"], casing: .sensitive)
-        #expect(radix.value(of: "a") == 0)
-        #expect(radix.value(of: "A") == 1)
+        #expect(radix.position(of: "a") == 0)
+        #expect(radix.position(of: "A") == 1)
     }
 
     @Test
     func `case insensitive radix folds letter case`() throws(Radix.Error) {
         let radix = try Radix(digits: ["a", "b", "c"], casing: .insensitive)
-        #expect(radix.value(of: "B") == 1)
+        #expect(radix.position(of: "B") == 1)
     }
 
     @Test
@@ -135,8 +135,8 @@ extension `Radix Tests`.`Radices map validated alphabets to positional digit val
     @Test
     func `non letter glyphs are unaffected by case folding`() throws(Radix.Error) {
         let radix = try Radix(digits: ["!", "@", "#"], casing: .insensitive)
-        #expect(radix.value(of: "@") == 1)
-        #expect(radix.value(of: "?") == nil)
+        #expect(radix.position(of: "@") == 1)
+        #expect(radix.position(of: "?") == nil)
     }
 
     @Test
