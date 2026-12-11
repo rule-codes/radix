@@ -34,6 +34,14 @@ extension `Radix Tests`.`Radices map validated alphabets to positional digit val
     }
 
     @Test
+    func `binary, octal and decimal are case sensitive`() {
+        #expect(Radix.binary.casing == .sensitive)
+        #expect(Radix.octal.casing == .sensitive)
+        #expect(Radix.decimal.casing == .sensitive)
+        #expect(Radix.hexadecimal.casing == .insensitive)
+    }
+
+    @Test
     func `hexadecimal has base sixteen with lowercase alphabet`() {
         #expect(Radix.hexadecimal.base == 16)
         #expect(Radix.hexadecimal.digit(at: 10) == "a")
@@ -72,6 +80,22 @@ extension `Radix Tests`.`Radices map validated alphabets to positional digit val
         #expect(Radix.hexadecimal.position(of: "A") == 10)
         #expect(Radix.hexadecimal.position(of: "F") == 15)
         #expect(Radix.hexadecimal.position(of: "a") == Radix.hexadecimal.position(of: "A"))
+    }
+
+    @Test
+    func `Every position below the base round trips through its digit`() throws(Radix.Error) {
+        let custom = try Radix(digits: ["w", "X", "y", "Z"], casing: .insensitive)
+        for radix in [Radix.binary, .octal, .decimal, .hexadecimal, custom] {
+            for index in 0..<radix.base {
+                let position = Ordinal(UInt(index))
+                let glyph = radix.digit(at: position)
+                #expect(glyph != nil)
+                if let glyph {
+                    #expect(radix.position(of: glyph) == position)
+                }
+            }
+            #expect(radix.digit(at: Ordinal(UInt(radix.base))) == nil)
+        }
     }
 
     @Test
@@ -137,6 +161,24 @@ extension `Radix Tests`.`Radices map validated alphabets to positional digit val
         let radix = try Radix(digits: ["!", "@", "#"], casing: .insensitive)
         #expect(radix.position(of: "@") == 1)
         #expect(radix.position(of: "?") == nil)
+    }
+
+    @Test
+    func `case folding covers ASCII letters only`() throws(Radix.Error) {
+        let radix = try Radix(digits: ["é", "É", "z"], casing: .insensitive)
+        #expect(radix.position(of: "é") == 0)
+        #expect(radix.position(of: "É") == 1)
+        #expect(radix.position(of: "Z") == 2)
+    }
+
+    @Test
+    func `case insensitive radix keeps its glyphs as given`() throws(Radix.Error) {
+        let radix = try Radix(digits: ["A", "b", "C"], casing: .insensitive)
+        #expect(radix.digits == ["A", "b", "C"])
+        #expect(radix.digit(at: 0) == "A")
+        #expect(radix.digit(at: 2) == "C")
+        #expect(radix.position(of: "a") == 0)
+        #expect(radix.position(of: "B") == 1)
     }
 
     @Test
