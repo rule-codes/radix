@@ -74,21 +74,6 @@ extension Radix {
 
 extension Radix {
 
-    @available(*, deprecated, message: "rewrite: digit(at: Ordinal(UInt(bitPattern: $0)))")
-    @inlinable
-    public func digit(for value: Int) -> Unicode.Scalar? {
-        digit(at: Ordinal(UInt(bitPattern: value)))
-    }
-
-    @available(*, deprecated, message: "rewrite: position(of: $0).map(Int.init(bitPattern:))")
-    @inlinable
-    public func value(of glyph: Unicode.Scalar) -> Int? {
-        position(of: glyph).map(Int.init(bitPattern:))
-    }
-}
-
-extension Radix {
-
     public static let binary = Radix(
         ["0", "1"],
         casing: .sensitive
