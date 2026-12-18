@@ -57,6 +57,13 @@ extension `Radix Tests`.`Radices map validated alphabets to positional digit val
     }
 
     @Test
+    func `Every position at or above the base has no digit`() {
+        #expect(Radix.decimal.digit(at: 10) == nil)
+        #expect(Radix.decimal.digit(at: Ordinal(UInt.max)) == nil)
+        #expect(Radix.hexadecimal.digit(at: Ordinal(UInt.max)) == nil)
+    }
+
+    @Test
     func `digit at an out of range position is nil`() {
         #expect(Radix.binary.digit(at: 2) == nil)
         #expect(Radix.hexadecimal.digit(at: 16) == nil)
@@ -144,6 +151,16 @@ extension `Radix Tests`.`Radices map validated alphabets to positional digit val
     func `Radix construction rejects duplicate alphabet digits`() {
         #expect(throws: Radix.Error.duplicateDigit("x")) {
             _ = try Radix(digits: ["x", "y", "x"])
+        }
+    }
+
+    @Test
+    func `The duplicate error names the first glyph that repeats an earlier one, as spelled`() {
+        #expect(throws: Radix.Error.duplicateDigit("B")) {
+            _ = try Radix(digits: ["a", "b", "B", "a"], casing: .insensitive)
+        }
+        #expect(throws: Radix.Error.duplicateDigit("b")) {
+            _ = try Radix(digits: ["x", "B", "b", "x"], casing: .insensitive)
         }
     }
 
