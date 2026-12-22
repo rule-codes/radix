@@ -94,3 +94,6 @@ extension Radix {
         casing: .insensitive
     )
 }
+
+extension Radix: Swift.Equatable {}
+extension Radix: Swift.Hashable {}
