@@ -204,3 +204,31 @@ extension `Radix Tests`.`Radices map validated alphabets to positional digit val
         #expect(copy.base == 16)
     }
 }
+
+extension `Radix Tests`.`Radices map validated alphabets to positional digit values` {
+    @Suite struct `Every base from two to thirty six has the standard alphabet` {}
+}
+
+extension `Radix Tests`.`Radices map validated alphabets to positional digit values`.`Every base from two to thirty six has the standard alphabet` {
+    @Test(arguments: 2...36)
+    func `takes its largest digit and no digit beyond it`(_ base: Int) throws {
+        let radix = try #require(Radix(base: base))
+        let glyphs = "0123456789abcdefghijklmnopqrstuvwxyz".utf8.map { Unicode.Scalar($0) }
+        #expect(radix.base == base)
+        #expect(radix.position(of: glyphs[base - 1]).flatMap(Int.init(exactly:)) == base - 1)
+        #expect(base == 36 || radix.position(of: glyphs[base]) == nil)
+    }
+
+    @Test
+    func `equals the named radices`() {
+        #expect(Radix(base: 2) == .binary)
+        #expect(Radix(base: 8) == .octal)
+        #expect(Radix(base: 10) == .decimal)
+        #expect(Radix(base: 16) == .hexadecimal)
+    }
+
+    @Test(arguments: [Int.min, -1, 0, 1, 37, Int.max])
+    func `does not exist outside two to thirty six`(_ base: Int) {
+        #expect(Radix(base: base) == nil)
+    }
+}
