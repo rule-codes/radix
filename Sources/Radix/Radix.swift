@@ -100,8 +100,8 @@ extension Radix: Swift.Hashable {}
 
 extension Radix {
 
-    public init?(base: Int) {
-        guard (2...36).contains(base) else { return nil }
+    public init?(base: some BinaryInteger) {
+        guard let base = Int(exactly: base), (2...36).contains(base) else { return nil }
         self.init(
             "0123456789abcdefghijklmnopqrstuvwxyz".utf8.prefix(base).map { Unicode.Scalar($0) },
             casing: base > 10 ? .insensitive : .sensitive
